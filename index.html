@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <!-- Ensures a proper Referer is sent (critical for YouTube on iOS WKWebView) -->
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>YouTube Embed Proxy</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html, body { width:100%; height:100%; overflow:hidden; background:#000; }
+    iframe { position:absolute; top:0; left:0; width:100%; height:100%; border:none; }
+  </style>
+</head>
+<body>
+  <iframe
+    id="ytplayer"
+    src=""
+    frameborder="0"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+    allowfullscreen
+    referrerpolicy="strict-origin-when-cross-origin">
+  </iframe>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const videoId = params.get('v');
+    const autoplay = params.get('autoplay') === '1' ? 1 : 0;
+    const playsinline = params.get('playsinline') === '1' ? 1 : 0;
+
+    if (videoId) {
+      const embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}?` +
+        `autoplay=${autoplay}&` +
+        `playsinline=${playsinline}&` +
+        `rel=0&modestbranding=1&iv_load_policy=3&` +
+        `enablejsapi=0&origin=${encodeURIComponent(window.location.origin)}`;
+
+      document.getElementById('ytplayer').src = embedUrl;
+    } else {
+      document.body.innerHTML = '<p style="color:white;text-align:center;padding:20px;">No video ID provided (use ?v=VIDEO_ID).</p>';
+    }
+  </script>
+</body>
+</html>
